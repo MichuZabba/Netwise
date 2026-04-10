@@ -1,0 +1,6 @@
+@Net_Netwise_HostAddress = http://localhost:5239
+
+GET {{Net_Netwise_HostAddress}}/weatherforecast/
+Accept: application/json
+
+###
