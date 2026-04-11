@@ -8,13 +8,11 @@ namespace Net_Netwise.Controllers
     [Route("api/[controller]")]
     public class CatFactController :ControllerBase
     {
-        private readonly ICatFactService _catFactService;
         private readonly HttpClient _httpClient;
         private readonly IFactQueue _factQueue;
 
         public CatFactController(ICatFactService catFactService, HttpClient httpClient, IFactQueue factQueue)
         {
-            _catFactService = catFactService;
             _httpClient = httpClient;
             _factQueue = factQueue;
         }
