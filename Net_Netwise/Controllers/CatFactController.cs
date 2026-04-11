@@ -10,11 +10,13 @@ namespace Net_Netwise.Controllers
     {
         private readonly ICatFactService _catFactService;
         private readonly HttpClient _httpClient;
+        private readonly IFactQueue _factQueue;
 
-        public CatFactController(ICatFactService catFactService, HttpClient httpClient)
+        public CatFactController(ICatFactService catFactService, HttpClient httpClient, IFactQueue factQueue)
         {
             _catFactService = catFactService;
             _httpClient = httpClient;
+            _factQueue = factQueue;
         }
 
         [HttpPost("fetch")]
@@ -22,9 +24,9 @@ namespace Net_Netwise.Controllers
         {
             var data = await _httpClient.GetFromJsonAsync<CatFactResponse>("https://catfact.ninja/fact");
 
-            if (data.Fact != null)
+            if (data!.Fact != null)
             {
-                await _catFactService.ProccesAndSaveAsync(data);
+                await _factQueue.EnqueueFactAsync(data.Fact!);
                 return Ok(data);
             }
             return BadRequest();
