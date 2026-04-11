@@ -1,15 +1,13 @@
-
-FROM mcr.microsoft.com/dotnet/sdk:8.0 AS build
+FROM mcr.microsoft.com/dotnet/sdk:10.0 AS build
 WORKDIR /src
 
-COPY ["Net_Netwise.App.csproj", "./"]
-RUN dotnet restore
+COPY Net_Netwise.csproj .
 
 COPY . .
-RUN dotnet publish -c Release -o /app/publish
+RUN dotnet publish "Net_Netwise.csproj" -c Release -o /app/publish
 
-FROM mcr.microsoft.com/dotnet/aspnet:8.0
+FROM mcr.microsoft.com/dotnet/aspnet:10.0
 WORKDIR /app
 COPY --from=build /app/publish .
 
-ENTRYPOINT ["dotnet", "Net_Netwise.App.dll"]
+ENTRYPOINT ["dotnet", "Net_Netwise.dll"]
