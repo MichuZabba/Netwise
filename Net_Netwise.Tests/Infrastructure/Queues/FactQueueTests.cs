@@ -206,28 +206,28 @@ namespace Net_Netwise.Tests.Infrastructure.Queues
         }
 
         [Fact]
-        public async Task DequeueAllAsync_ShouldNotBlockWhenQueueIsEmpty()
+        public async Task DequeueAllAsync_ShouldBlockUntilCancelled_WhenQueueIsEmpty()
         {
             // Arrange
             var queue = new FactQueue();
             var cts = new CancellationTokenSource(TimeSpan.FromMilliseconds(500));
+            var wasCancelled = false;
 
-            // Act & Assert
-            var hasItems = false;
+            // Act
             try
             {
                 await foreach (var _ in queue.DequeueAllAsync(cts.Token))
                 {
-                    hasItems = true;
-                    break;
+                    Assert.Fail("Queue should not yield any items.");
                 }
             }
             catch (OperationCanceledException)
             {
-                // Expected
+                wasCancelled = true;
             }
 
-            Assert.False(hasItems);
+            // Assert
+            Assert.True(wasCancelled, "Empty queue should block until cancellation.");
         }
 
         [Fact]

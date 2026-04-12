@@ -264,7 +264,7 @@ namespace Net_Netwise.Tests.Services
 
             var cts = new CancellationTokenSource(TimeSpan.FromMilliseconds(50));
 
-            // Act & Assert - Should not throw
+            // Act & Assert
             var task = service.StartAsync(cts.Token);
             await Task.Delay(200);
             await service.StopAsync(CancellationToken.None);

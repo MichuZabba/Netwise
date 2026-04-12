@@ -198,7 +198,7 @@ namespace Net_Netwise.Tests.Application.Handlers
         [Fact]
         public async Task Handle_ShouldEnqueueWhitespaceFactAsValid()
         {
-            // Arrange - whitespace IS valid per IsNullOrEmpty check
+            // Arrange
             var response = new CatFactResponse { Fact = "   ", Length = 3 };
 
             var httpMessageHandlerMock = new Mock<HttpMessageHandler>();
@@ -225,7 +225,7 @@ namespace Net_Netwise.Tests.Application.Handlers
             // Act
             var result = await handler.Handle(new FetchCatFactRequest(), CancellationToken.None);
 
-            // Assert - whitespace passes IsNullOrEmpty check
+            // Assert
             Assert.NotNull(result.Fact);
             Assert.Equal("   ", result.Fact);
             Assert.Null(result.ErrorMessage);

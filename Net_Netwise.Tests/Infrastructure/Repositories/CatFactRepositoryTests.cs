@@ -117,11 +117,11 @@ namespace Net_Netwise.Tests.Infrastructure.Repositories
             var loggerMock = new Mock<ILogger<CatFactRepository>>();
             var repository = new CatFactRepository(pathProviderMock.Object, loggerMock.Object);
 
-            // Act & Assert - SaveAsync should skip whitespace
+            // Act & Assert
             var fact = "Test fact";
             await repository.SaveAsync(fact);
 
-            // Verify file was created successfully
+            // Verify
             var filePath = Path.Combine(_testDirectory, "facts_1.txt");
             Assert.True(File.Exists(filePath), "File should be created");
         }

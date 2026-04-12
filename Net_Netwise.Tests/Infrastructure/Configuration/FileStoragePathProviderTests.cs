@@ -1,3 +1,4 @@
+using Microsoft.AspNetCore.Hosting;
 using Microsoft.Extensions.Logging;
 using Microsoft.Extensions.Options;
 using Moq;
@@ -21,10 +22,12 @@ namespace Net_Netwise.Tests.Infrastructure.Configuration
             };
 
             var optionsMock = Options.Create(settings);
+            var envMock = new Mock<IWebHostEnvironment>();
+            envMock.Setup(e => e.ContentRootPath).Returns(AppContext.BaseDirectory);
             var loggerMock = new Mock<ILogger<FileStoragePathProvider>>();
 
             // Act
-            var provider = new FileStoragePathProvider(optionsMock, loggerMock.Object);
+            var provider = new FileStoragePathProvider(optionsMock, envMock.Object, loggerMock.Object);
 
             // Assert
             Assert.NotEmpty(provider.DirectoryPath);
@@ -43,10 +46,12 @@ namespace Net_Netwise.Tests.Infrastructure.Configuration
             };
 
             var optionsMock = Options.Create(settings);
+            var envMock = new Mock<IWebHostEnvironment>();
+            envMock.Setup(e => e.ContentRootPath).Returns(AppContext.BaseDirectory);
             var loggerMock = new Mock<ILogger<FileStoragePathProvider>>();
 
             // Act
-            var provider = new FileStoragePathProvider(optionsMock, loggerMock.Object);
+            var provider = new FileStoragePathProvider(optionsMock, envMock.Object, loggerMock.Object);
 
             // Assert
             Assert.NotEmpty(provider.StorageFilePath);
@@ -66,10 +71,12 @@ namespace Net_Netwise.Tests.Infrastructure.Configuration
             };
 
             var optionsMock = Options.Create(settings);
+            var envMock = new Mock<IWebHostEnvironment>();
+            envMock.Setup(e => e.ContentRootPath).Returns(AppContext.BaseDirectory);
             var loggerMock = new Mock<ILogger<FileStoragePathProvider>>();
 
             // Act
-            var provider = new FileStoragePathProvider(optionsMock, loggerMock.Object);
+            var provider = new FileStoragePathProvider(optionsMock, envMock.Object, loggerMock.Object);
 
             // Assert
             Assert.Equal(expectedMaxSize, provider.MaxSizeBytes);
@@ -87,10 +94,12 @@ namespace Net_Netwise.Tests.Infrastructure.Configuration
             };
 
             var optionsMock = Options.Create(settings);
+            var envMock = new Mock<IWebHostEnvironment>();
+            envMock.Setup(e => e.ContentRootPath).Returns(AppContext.BaseDirectory);
             var loggerMock = new Mock<ILogger<FileStoragePathProvider>>();
 
             // Act
-            var provider = new FileStoragePathProvider(optionsMock, loggerMock.Object);
+            var provider = new FileStoragePathProvider(optionsMock, envMock.Object, loggerMock.Object);
 
             // Assert
             loggerMock.Verify(
@@ -116,10 +125,12 @@ namespace Net_Netwise.Tests.Infrastructure.Configuration
             };
 
             var optionsMock = Options.Create(settings);
+            var envMock = new Mock<IWebHostEnvironment>();
+            envMock.Setup(e => e.ContentRootPath).Returns(AppContext.BaseDirectory);
             var loggerMock = new Mock<ILogger<FileStoragePathProvider>>();
 
             // Act
-            var provider = new FileStoragePathProvider(optionsMock, loggerMock.Object);
+            var provider = new FileStoragePathProvider(optionsMock, envMock.Object, loggerMock.Object);
 
             // Assert
             Assert.NotEmpty(provider.DirectoryPath);
@@ -139,10 +150,12 @@ namespace Net_Netwise.Tests.Infrastructure.Configuration
             };
 
             var optionsMock = Options.Create(settings);
+            var envMock = new Mock<IWebHostEnvironment>();
+            envMock.Setup(e => e.ContentRootPath).Returns(AppContext.BaseDirectory);
             var loggerMock = new Mock<ILogger<FileStoragePathProvider>>();
 
             // Act
-            var provider = new FileStoragePathProvider(optionsMock, loggerMock.Object);
+            var provider = new FileStoragePathProvider(optionsMock, envMock.Object, loggerMock.Object);
 
             // Assert
             Assert.EndsWith(customFileName, provider.StorageFilePath);
@@ -161,10 +174,12 @@ namespace Net_Netwise.Tests.Infrastructure.Configuration
             };
 
             var optionsMock = Options.Create(settings);
+            var envMock = new Mock<IWebHostEnvironment>();
+            envMock.Setup(e => e.ContentRootPath).Returns(AppContext.BaseDirectory);
             var loggerMock = new Mock<ILogger<FileStoragePathProvider>>();
 
             // Act
-            var provider = new FileStoragePathProvider(optionsMock, loggerMock.Object);
+            var provider = new FileStoragePathProvider(optionsMock, envMock.Object, loggerMock.Object);
 
             // Assert
             Assert.Equal(largeSize, provider.MaxSizeBytes);
@@ -183,10 +198,12 @@ namespace Net_Netwise.Tests.Infrastructure.Configuration
             };
 
             var optionsMock = Options.Create(settings);
+            var envMock = new Mock<IWebHostEnvironment>();
+            envMock.Setup(e => e.ContentRootPath).Returns(AppContext.BaseDirectory);
             var loggerMock = new Mock<ILogger<FileStoragePathProvider>>();
 
             // Act
-            var provider = new FileStoragePathProvider(optionsMock, loggerMock.Object);
+            var provider = new FileStoragePathProvider(optionsMock, envMock.Object, loggerMock.Object);
 
             // Assert
             Assert.Equal(smallSize, provider.MaxSizeBytes);
@@ -204,10 +221,12 @@ namespace Net_Netwise.Tests.Infrastructure.Configuration
             };
 
             var optionsMock = Options.Create(settings);
+            var envMock = new Mock<IWebHostEnvironment>();
+            envMock.Setup(e => e.ContentRootPath).Returns(AppContext.BaseDirectory);
             var loggerMock = new Mock<ILogger<FileStoragePathProvider>>();
 
             // Act
-            var provider = new FileStoragePathProvider(optionsMock, loggerMock.Object);
+            var provider = new FileStoragePathProvider(optionsMock, envMock.Object, loggerMock.Object);
 
             // Assert
             Assert.True(Path.IsPathRooted(provider.DirectoryPath), "DirectoryPath should be absolute");
@@ -225,10 +244,12 @@ namespace Net_Netwise.Tests.Infrastructure.Configuration
             };
 
             var optionsMock = Options.Create(settings);
+            var envMock = new Mock<IWebHostEnvironment>();
+            envMock.Setup(e => e.ContentRootPath).Returns(AppContext.BaseDirectory);
             var loggerMock = new Mock<ILogger<FileStoragePathProvider>>();
 
             // Act
-            var provider = new FileStoragePathProvider(optionsMock, loggerMock.Object);
+            var provider = new FileStoragePathProvider(optionsMock, envMock.Object, loggerMock.Object);
 
             // Assert
             Assert.Contains(provider.DirectoryPath, provider.StorageFilePath);
