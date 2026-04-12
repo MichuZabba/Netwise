@@ -1,4 +1,4 @@
-﻿namespace Net_Netwise.Domain.Dto
+﻿namespace Net_Netwise.Api.Dto
 {
     public record CatFactResponse
     {

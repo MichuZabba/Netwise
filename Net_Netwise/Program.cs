@@ -4,10 +4,13 @@ using Net_Netwise.Infrastructure.Repositories;
 using Net_Netwise.Services;
 
 var builder = WebApplication.CreateBuilder(args);
+builder.Logging.ClearProviders(); 
+builder.Logging.AddConsole();
+builder.Logging.SetMinimumLevel(Microsoft.Extensions.Logging.LogLevel.Information);
 
 // Add services to the container.
+builder.Services.AddMediatR(cfg => cfg.RegisterServicesFromAssemblyContaining<Program>());
 builder.Services.AddScoped<ICatFactRepository, CatFactRepository>();
-builder.Services.AddScoped<ICatFactService, CatFactService>();
 builder.Services.AddSingleton<IFactQueue, FactQueue>();
 builder.Services.AddHostedService<FactWriterBackgroundService>();
 

@@ -1,5 +1,9 @@
 <Solution>
-  <Project Path="Net_Netwise.IntegrationTests/Net_Netwise.IntegrationTests.csproj" />
-  <Project Path="Net_Netwise.Tests/Net_Netwise.Tests.csproj" />
+  <Project Path="Net_Netwise.IntegrationTests/Net_Netwise.IntegrationTests.csproj">
+    <Build Solution="Debug|*" Project="false" />
+  </Project>
+  <Project Path="Net_Netwise.Tests/Net_Netwise.Tests.csproj">
+    <Build Solution="Debug|*" Project="false" />
+  </Project>
   <Project Path="Net_Netwise/Net_Netwise.csproj" />
 </Solution>

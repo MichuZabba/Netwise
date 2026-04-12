@@ -1,4 +1,5 @@
 ﻿using Net_Netwise.Domain.Interfaces;
+using System.Diagnostics;
 using System.Threading.Channels;
 
 namespace Net_Netwise.Infrastructure.Queues
