@@ -1,8 +1,8 @@
-﻿namespace Net_Netwise.Api.Dto
+﻿namespace Net_Netwise.Api.Dto;
+
+public record CatFactResponse
 {
-    public record CatFactResponse
-    {
-        public string? Fact { get; set; }
-        public int Length { get; set; }
-    }
+    public string? Fact { get; set; }
+    public int Length { get; set; }
 }
+

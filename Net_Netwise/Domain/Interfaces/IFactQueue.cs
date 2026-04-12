@@ -1,8 +1,7 @@
-﻿namespace Net_Netwise.Domain.Interfaces
+﻿namespace Net_Netwise.Domain.Interfaces;
+
+public interface IFactQueue
 {
-    public interface IFactQueue
-    {
-        ValueTask EnqueueFactAsync(string fact);
-        IAsyncEnumerable<string> DequeueAllAsync(CancellationToken ct);
-    }
+    ValueTask EnqueueFactAsync(string fact);
+    IAsyncEnumerable<string> DequeueAllAsync(CancellationToken ct);
 }

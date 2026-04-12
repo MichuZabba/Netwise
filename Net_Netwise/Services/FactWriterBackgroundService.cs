@@ -1,56 +1,53 @@
-﻿using Net_Netwise.Domain.Interfaces;
+﻿using Microsoft.Extensions.Logging;
+using Net_Netwise.Domain.Interfaces;
 
-namespace Net_Netwise.Services
+namespace Net_Netwise.Services;
+
+public class FactWriterBackgroundService : BackgroundService
 {
-    public class FactWriterBackgroundService : BackgroundService
+    private readonly IFactQueue _factQueue;
+    private readonly IServiceProvider _serviceProvider;
+    private readonly ILogger<FactWriterBackgroundService> _logger;
+
+    public FactWriterBackgroundService(
+        IFactQueue factQueue,
+        IServiceProvider serviceProvider,
+        ILogger<FactWriterBackgroundService> logger)
     {
-        private readonly IFactQueue _factQueue;
-        private readonly IServiceProvider _serviceProvider;
-        private readonly ILogger<FactWriterBackgroundService> _logger;
+        _factQueue = factQueue;
+        _serviceProvider = serviceProvider;
+        _logger = logger;
+    }
 
-        public FactWriterBackgroundService(
-            IFactQueue factQueue,
-            IServiceProvider serviceProvider,
-            ILogger<FactWriterBackgroundService> logger)
+    protected override async Task ExecuteAsync(CancellationToken stoppingToken)
+    {
+        _logger.LogInformation("{Service} started, listening for facts.", nameof(FactWriterBackgroundService));
+
+        try
         {
-            _factQueue = factQueue;
-            _serviceProvider = serviceProvider;
-            _logger = logger;
-        }
-
-        protected override async Task ExecuteAsync(CancellationToken stoppingToken)
-        {
-            _logger.LogInformation("FactWriterBackgroundService is starting and subcribing to the queue.");
-
-            try
+            await foreach (var fact in _factQueue.DequeueAllAsync(stoppingToken))
             {
-                await foreach (var fact in _factQueue.DequeueAllAsync(stoppingToken).WithCancellation(stoppingToken))
-                {
-                    _logger.LogDebug("Processing fact received from queue: {FactPreview}...",
-                        fact.Length > 30 ? fact.Substring(0, 30) : fact);
+                _logger.LogDebug("Dequeued fact: {Fact}", fact);
 
-                    try
-                    {
-                        using (var scope = _serviceProvider.CreateScope())
-                        {
-                            var repository = scope.ServiceProvider.GetRequiredService<ICatFactRepository>();
-                            await repository.SaveAsync(fact);
-                        }
-                    }
-                    catch (Exception ex)
-                    {
-                        _logger.LogError(ex, "Error occurred while processing a cat fact. Fact content: {Fact}", fact);
-                    }
+                try
+                {
+                    using var scope = _serviceProvider.CreateScope();
+                    var repository = scope.ServiceProvider.GetRequiredService<ICatFactRepository>();
+                    await repository.SaveAsync(fact);
+                }
+                catch (Exception ex)
+                {
+                    _logger.LogError(ex, "Failed to persist fact. Skipping.");
                 }
             }
-            catch (OperationCanceledException)
-            {
-                _logger.LogInformation("FactWriterBackgroundService is shutting down gracefully.");
-            }
-            catch (Exception ex)
-            {
-                _logger.LogCritical(ex, "Fatal error in FactWriterBackgroundService. The background task has terminated.");
-            }
+        }
+        catch (OperationCanceledException)
+        {
+            _logger.LogInformation("{Service} is shutting down gracefully.", nameof(FactWriterBackgroundService));
+        }
+        catch (Exception ex)
+        {
+            _logger.LogCritical(ex, "{Service} encountered a fatal error and has stopped.", nameof(FactWriterBackgroundService));
         }
     }
 }

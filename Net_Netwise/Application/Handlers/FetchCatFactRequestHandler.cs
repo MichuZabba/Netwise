@@ -3,6 +3,7 @@ using Net_Netwise.Api.Dto;
 using Net_Netwise.Application.Requests;
 using Net_Netwise.Application.Responses;
 using Net_Netwise.Domain.Interfaces;
+
 namespace Net_Netwise.Application.Handlers;
 
 public class FetchCatFactRequestHandler : IRequestHandler<FetchCatFactRequest, FetchCatFactResponse>
