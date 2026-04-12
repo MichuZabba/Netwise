@@ -1,7 +1,6 @@
-﻿namespace Net_Netwise.Domain.Interfaces
+﻿namespace Net_Netwise.Domain.Interfaces;
+
+public interface ICatFactRepository
 {
-    public interface ICatFactRepository
-    {
-        Task SaveAsync(string content);
-    }
+    Task SaveAsync(string content);
 }

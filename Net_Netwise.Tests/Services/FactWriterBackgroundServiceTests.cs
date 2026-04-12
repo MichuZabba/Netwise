@@ -1,118 +1,226 @@
 using Microsoft.Extensions.DependencyInjection;
+using Microsoft.Extensions.Logging;
 using Moq;
 using Net_Netwise.Domain.Interfaces;
-using Net_Netwise.Infrastructure.Queues;
 using Net_Netwise.Services;
 using Xunit;
 
-namespace Net_Netwise.Tests.Services
+namespace Net_Netwise.Tests.Services;
+public class FactWriterBackgroundServiceTests
 {
-    public class FactWriterBackgroundServiceTests
+    [Fact]
+    public async Task ExecuteAsync_ShouldProcessFactsFromQueue()
     {
-        [Fact]
-        public async Task ExecuteAsync_ShouldProcessFactsFromQueue()
+        // Arrange
+        var repositoryMock = new Mock<ICatFactRepository>();
+        repositoryMock
+            .Setup(x => x.SaveAsync(It.IsAny<string>()))
+            .Returns(Task.CompletedTask);
+
+        var loggerMock = new Mock<ILogger<FactWriterBackgroundService>>();
+
+        var serviceCollection = new ServiceCollection();
+        serviceCollection.AddScoped(_ => repositoryMock.Object);
+        var serviceProvider = serviceCollection.BuildServiceProvider();
+
+        var facts = new[] { "Fact 1", "Fact 2", "Fact 3" };
+
+        var factQueueMock = new Mock<IFactQueue>();
+        factQueueMock
+            .Setup(x => x.DequeueAllAsync(It.IsAny<CancellationToken>()))
+            .Returns(FactEnumerator(facts));
+
+        var service = new FactWriterBackgroundService(
+            factQueueMock.Object,
+            serviceProvider,
+            loggerMock.Object);
+
+        var cts = new CancellationTokenSource(TimeSpan.FromSeconds(3));
+
+        // Act
+        await service.StartAsync(cts.Token);
+        await Task.Delay(500);
+        await service.StopAsync(cts.Token);
+
+        // Assert
+        repositoryMock.Verify(
+            x => x.SaveAsync(It.IsAny<string>()),
+            Times.AtLeastOnce,
+            "Repository.SaveAsync should be called for each fact");
+    }
+
+    [Fact]
+    public async Task ExecuteAsync_ShouldCallRepositorySaveAsyncWithCorrectFact()
+    {
+        // Arrange
+        var repositoryMock = new Mock<ICatFactRepository>();
+        repositoryMock
+            .Setup(x => x.SaveAsync(It.IsAny<string>()))
+            .Returns(Task.CompletedTask);
+
+        var loggerMock = new Mock<ILogger<FactWriterBackgroundService>>();
+
+        var serviceCollection = new ServiceCollection();
+        serviceCollection.AddScoped(_ => repositoryMock.Object);
+        var serviceProvider = serviceCollection.BuildServiceProvider();
+
+        var expectedFact = "Cats spend 70% of their lives sleeping.";
+        var facts = new[] { expectedFact };
+
+        var factQueueMock = new Mock<IFactQueue>();
+        factQueueMock
+            .Setup(x => x.DequeueAllAsync(It.IsAny<CancellationToken>()))
+            .Returns(FactEnumerator(facts));
+
+        var service = new FactWriterBackgroundService(
+            factQueueMock.Object,
+            serviceProvider,
+            loggerMock.Object);
+
+        var cts = new CancellationTokenSource(TimeSpan.FromSeconds(3));
+
+        // Act
+        await service.StartAsync(cts.Token);
+        await Task.Delay(500);
+        await service.StopAsync(cts.Token);
+
+        // Assert
+        repositoryMock.Verify(
+            x => x.SaveAsync(expectedFact),
+            Times.Once,
+            "Repository.SaveAsync should be called with the correct fact");
+    }
+        
+    [Fact]
+    public async Task StartAsync_ShouldLogWhenServiceStarts()
+    {
+        // Arrange
+        var repositoryMock = new Mock<ICatFactRepository>();
+        repositoryMock
+            .Setup(x => x.SaveAsync(It.IsAny<string>()))
+            .Returns(Task.CompletedTask);
+
+        var loggerMock = new Mock<ILogger<FactWriterBackgroundService>>();
+
+        var serviceCollection = new ServiceCollection();
+        serviceCollection.AddScoped(_ => repositoryMock.Object);
+        var serviceProvider = serviceCollection.BuildServiceProvider();
+
+        var factQueueMock = new Mock<IFactQueue>();
+        factQueueMock
+            .Setup(x => x.DequeueAllAsync(It.IsAny<CancellationToken>()))
+            .Returns(EnumerateEmptyAsync());
+        
+        var service = new FactWriterBackgroundService(
+            factQueueMock.Object,
+            serviceProvider,
+            loggerMock.Object);
+
+        // Act
+        var cts = new CancellationTokenSource(TimeSpan.FromMilliseconds(50));
+        await service.StartAsync(cts.Token);
+        await Task.Delay(200);
+        await service.StopAsync(CancellationToken.None);
+
+        // Assert
+        loggerMock.Verify(
+            x => x.Log(
+                It.IsAny<LogLevel>(),
+                It.IsAny<EventId>(),
+                It.IsAny<It.IsAnyType>(),
+                It.IsAny<Exception?>(),
+                It.IsAny<Func<It.IsAnyType, Exception?, string>>()),
+            Times.AtLeastOnce);
+    }
+
+    private static async IAsyncEnumerable<string> EnumerateEmptyAsync()
+    {
+        await Task.Delay(100);
+        yield break;
+    }
+
+    [Fact]
+    public async Task ExecuteAsync_ShouldProcessAllFactsInQueue()
+    {
+        // Arrange
+        var repositoryMock = new Mock<ICatFactRepository>();
+        var savedFacts = new List<string>();
+
+        repositoryMock
+            .Setup(x => x.SaveAsync(It.IsAny<string>()))
+            .Callback<string>(f => savedFacts.Add(f))
+            .Returns(Task.CompletedTask);
+
+        var loggerMock = new Mock<ILogger<FactWriterBackgroundService>>();
+
+        var serviceCollection = new ServiceCollection();
+        serviceCollection.AddScoped(_ => repositoryMock.Object);
+        var serviceProvider = serviceCollection.BuildServiceProvider();
+
+        var facts = new[] { "Fact 1", "Fact 2", "Fact 3", "Fact 4", "Fact 5" };
+
+        var factQueueMock = new Mock<IFactQueue>();
+        factQueueMock
+            .Setup(x => x.DequeueAllAsync(It.IsAny<CancellationToken>()))
+            .Returns(FactEnumerator(facts));
+
+        var service = new FactWriterBackgroundService(
+            factQueueMock.Object,
+            serviceProvider,
+            loggerMock.Object);
+
+        var cts = new CancellationTokenSource(TimeSpan.FromSeconds(3));
+
+        // Act
+        await service.StartAsync(cts.Token);
+        await Task.Delay(1000);
+        await service.StopAsync(cts.Token);
+
+        // Assert
+        Assert.True(savedFacts.Count >= facts.Length, "All facts should be processed");
+    }
+
+    private static async IAsyncEnumerable<string> FactEnumerator(string[] facts)
+    {
+        foreach (var fact in facts)
         {
-            // Arrange
-            var factQueueMock = new Mock<IFactQueue>();
-            var repositoryMock = new Mock<ICatFactRepository>();
-            var serviceProviderMock = new Mock<IServiceProvider>();
-            var serviceScopeMock = new Mock<IServiceScope>();
-            var scopedServiceProviderMock = new Mock<IServiceProvider>();
-
-            var facts = new[] { "Fact 1", "Fact 2", "Fact 3" };
-            var factEnumerator = facts.ToAsyncEnumerable();
-
-            factQueueMock
-                .Setup(x => x.DequeueAllAsync(It.IsAny<CancellationToken>()))
-                .Returns(factEnumerator);
-
-            serviceScopeMock
-                .Setup(x => x.ServiceProvider)
-                .Returns(scopedServiceProviderMock.Object);
-
-            scopedServiceProviderMock
-                .Setup(x => x.GetService(It.Is<Type>(t => t == typeof(ICatFactRepository))))
-                .Returns(repositoryMock.Object);
-
-            serviceProviderMock
-                .Setup(x => x.GetService(It.Is<Type>(t => t == typeof(IServiceScope))))
-                .Returns(serviceScopeMock.Object);
-
-            var service = new FactWriterBackgroundService(
-                factQueueMock.Object,
-                serviceProviderMock.Object);
-
-            var cts = new CancellationTokenSource(TimeSpan.FromSeconds(2));
-
-            // Act
-            await service.StartAsync(cts.Token);
-            await Task.Delay(500);
-            await service.StopAsync(cts.Token);
-
-            // Assert
-            factQueueMock.Verify(
-                x => x.DequeueAllAsync(It.IsAny<CancellationToken>()),
-                Times.Once,
-                "DequeueAllAsync should be called");
+            yield return fact;
+            await Task.Delay(10);
         }
+    }
 
-        [Fact]
-        public async Task ExecuteAsync_ShouldCallRepositorySaveAsyncForEachFact()
-        {
-            // Arrange
-            var repositoryMock = new Mock<ICatFactRepository>();
-            repositoryMock
-                .Setup(x => x.SaveAsync(It.IsAny<string>()))
-                .Returns(Task.CompletedTask)
-                .Verifiable();
+    [Fact]
+    public async Task StartAsync_ShouldHandleOperationCanceledExceptionGracefully()
+    {
+        // Arrange
+        var repositoryMock = new Mock<ICatFactRepository>();
+        var loggerMock = new Mock<ILogger<FactWriterBackgroundService>>();
 
-            var serviceCollection = new ServiceCollection();
-            serviceCollection.AddScoped(_ => repositoryMock.Object);
-            var serviceProvider = serviceCollection.BuildServiceProvider();
+        var serviceCollection = new ServiceCollection();
+        serviceCollection.AddScoped(_ => repositoryMock.Object);
+        var serviceProvider = serviceCollection.BuildServiceProvider();
 
-            var facts = new[] { "Fact 1", "Fact 2" };
-            var queued = new Queue<string>(facts);
+        var factQueueMock = new Mock<IFactQueue>();
+        factQueueMock
+            .Setup(x => x.DequeueAllAsync(It.IsAny<CancellationToken>()))
+            .Returns(CancelledEnumerator());
 
-            async IAsyncEnumerable<string> GetFacts(CancellationToken ct)
-            {
-                while (queued.TryDequeue(out var fact))
-                {
-                    yield return fact;
-                    await Task.Delay(10, ct);
-                }
-            }
+        var service = new FactWriterBackgroundService(
+            factQueueMock.Object,
+            serviceProvider,
+            loggerMock.Object);
 
-            var factQueueMock = new Mock<IFactQueue>();
-            factQueueMock
-                .Setup(x => x.DequeueAllAsync(It.IsAny<CancellationToken>()))
-                .Returns((CancellationToken ct) => GetFacts(ct))
-                .Verifiable();
+        var cts = new CancellationTokenSource(TimeSpan.FromMilliseconds(50));
 
-            var service = new FactWriterBackgroundService(
-                factQueueMock.Object,
-                serviceProvider);
+        // Act & Assert
+        var task = service.StartAsync(cts.Token);
+        await Task.Delay(200);
+        await service.StopAsync(CancellationToken.None);
+    }
 
-            var cts = new CancellationTokenSource(TimeSpan.FromSeconds(5));
-
-            // Act
-            var executeTask = service.StartAsync(cts.Token);
-            await Task.Delay(1500);
-            cts.Cancel();
-
-            try
-            {
-                await executeTask;
-            }
-            catch (OperationCanceledException)
-            {
-                // Expected
-            }
-
-            // Assert
-            repositoryMock.Verify(
-                x => x.SaveAsync(It.IsAny<string>()),
-                Times.AtLeastOnce,
-                "SaveAsync should be called for queued facts");
-        }
+    private static async IAsyncEnumerable<string> CancelledEnumerator()
+    {
+        await Task.Delay(100);
+        yield break;
     }
 }
