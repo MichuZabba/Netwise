@@ -21,7 +21,7 @@ public class CatFactController :ControllerBase
 
         if(result.Fact is not null)
         {
-            return Ok(result.Fact);
+            return Ok(new {fact = result.Fact});
         }
 
         return BadRequest(result.ErrorMessage);

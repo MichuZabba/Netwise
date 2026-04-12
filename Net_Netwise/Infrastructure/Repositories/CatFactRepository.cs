@@ -46,9 +46,7 @@ public class CatFactRepository : ICatFactRepository
             {
                 string nextFileName = GenerateNextFileName(currentFileName);
 
-                _logger.LogInformation(
-                    "File size limit reached. Rotating from {CurrentFile} ({CurrentSize} bytes) to {NextFile}",
-                    currentFileName, currentFileSize, nextFileName);
+                _logger.LogInformation("File size limit reached. Rotating from {CurrentFile} ({CurrentSize} bytes) to {NextFile}", currentFileName, currentFileSize, nextFileName);
 
                 currentFileName = nextFileName;
                 currentPath = Path.Combine(_directoryPath, currentFileName);
@@ -57,19 +55,15 @@ public class CatFactRepository : ICatFactRepository
 
             await File.AppendAllTextAsync(currentPath, contentToWrite);
 
-            _logger.LogInformation(
-                "Fact saved to {FileName}. File size after write: {FileSize} bytes",
-                currentFileName, new FileInfo(currentPath).Length);
+            _logger.LogInformation("Fact saved to {FileName}. File size after write: {FileSize} bytes", currentFileName, new FileInfo(currentPath).Length);
         }
         catch (IOException ex)
         {
             _logger.LogError(ex, "IO error while saving fact. Directory: {DirectoryPath}", _directoryPath);
-            throw;
         }
         catch (Exception ex)
         {
             _logger.LogError(ex, "Unexpected error in {Method}", nameof(SaveAsync));
-            throw;
         }
     }
 
@@ -103,9 +97,7 @@ public class CatFactRepository : ICatFactRepository
         }
 
         string fallbackName = $"facts_{DateTime.UtcNow:yyyyMMddHHmmss}.txt";
-        _logger.LogWarning(
-            "Could not parse sequence number from {CurrentName}. Falling back to timestamp-based name: {FallbackName}",
-            currentName, fallbackName);
+        _logger.LogWarning("Could not parse sequence number from {CurrentName}. Falling back to timestamp-based name: {FallbackName}", currentName, fallbackName);
         return fallbackName;
     }
 }

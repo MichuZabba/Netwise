@@ -15,7 +15,7 @@ builder.Services.AddMediatR(cfg => cfg.RegisterServicesFromAssemblyContaining<Pr
 builder.Services.AddScoped<ICatFactRepository, CatFactRepository>();
 builder.Services.AddSingleton<IFactQueue, FactQueue>();
 builder.Services.AddHostedService<FactWriterBackgroundService>();
-builder.Services.Configure<FileStorageSettings>(builder.Configuration.GetSection(FileStorageSettings.SectionName));
+builder.Services.AddOptions<FileStorageSettings>().BindConfiguration(FileStorageSettings.SectionName).ValidateDataAnnotations().ValidateOnStart();
 builder.Services.AddScoped<IFileStoragePathProvider, FileStoragePathProvider>();
 
 // Learn more about configuring OpenAPI at https://aka.ms/aspnet/openapi

@@ -16,8 +16,7 @@ public class CatFactDockerTests : IAsyncLifetime
     public async Task InitializeAsync()
     {
         await _image.CreateAsync();
-        _container = new ContainerBuilder()
-            .WithImage(_image)
+        _container = new ContainerBuilder(_image)
             .WithPortBinding(8080, true)
             .Build();
         await _container.StartAsync();

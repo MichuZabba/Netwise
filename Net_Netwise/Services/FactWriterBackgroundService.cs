@@ -1,5 +1,4 @@
-﻿using Microsoft.Extensions.Logging;
-using Net_Netwise.Domain.Interfaces;
+﻿using Net_Netwise.Domain.Interfaces;
 
 namespace Net_Netwise.Services;
 
@@ -29,21 +28,11 @@ public class FactWriterBackgroundService : BackgroundService
             {
                 _logger.LogDebug("Dequeued fact: {Fact}", fact);
 
-                try
-                {
-                    using var scope = _serviceProvider.CreateScope();
-                    var repository = scope.ServiceProvider.GetRequiredService<ICatFactRepository>();
-                    await repository.SaveAsync(fact);
-                }
-                catch (Exception ex)
-                {
-                    _logger.LogError(ex, "Failed to persist fact. Skipping.");
-                }
+                using var scope = _serviceProvider.CreateScope();
+                var repository = scope.ServiceProvider.GetRequiredService<ICatFactRepository>();
+                await repository.SaveAsync(fact);
+
             }
-        }
-        catch (OperationCanceledException)
-        {
-            _logger.LogInformation("{Service} is shutting down gracefully.", nameof(FactWriterBackgroundService));
         }
         catch (Exception ex)
         {

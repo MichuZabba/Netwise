@@ -19,8 +19,6 @@ public class FileStoragePathProvider : IFileStoragePathProvider
         StorageFilePath = Path.Combine(DirectoryPath, settings.CurrentFileNameStorage);
         MaxSizeBytes = settings.MaxFileSizeInBytes;
 
-        logger.LogDebug(
-            "FileStoragePathProvider configured. Directory: {DirectoryPath}, Pointer file: {StorageFilePath}, Max file size: {MaxSizeBytes} bytes",
-            DirectoryPath, StorageFilePath, MaxSizeBytes);
+        logger.LogDebug("FileStoragePathProvider configured. Directory: {DirectoryPath}, Pointer file: {StorageFilePath}, Max file size: {MaxSizeBytes} bytes", DirectoryPath, StorageFilePath, MaxSizeBytes);
     }
 }
