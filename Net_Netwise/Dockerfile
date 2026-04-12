@@ -8,6 +8,7 @@ RUN dotnet publish "Net_Netwise.csproj" -c Release -o /app/publish
 
 FROM mcr.microsoft.com/dotnet/aspnet:10.0
 WORKDIR /app
+RUN mkdir -p /app/App_Data/Facts
 COPY --from=build /app/publish .
 
 ENTRYPOINT ["dotnet", "Net_Netwise.dll"]

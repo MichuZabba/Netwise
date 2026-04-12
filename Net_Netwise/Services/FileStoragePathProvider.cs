@@ -11,14 +11,11 @@ public class FileStoragePathProvider : IFileStoragePathProvider
     public string StorageFilePath { get; }
     public long MaxSizeBytes { get; }
 
-    public FileStoragePathProvider(
-        IOptions<FileStorageSettings> options,
-        ILogger<FileStoragePathProvider> logger)
+    public FileStoragePathProvider(IOptions<FileStorageSettings> options, IWebHostEnvironment env, ILogger<FileStoragePathProvider> logger)
     {
         var settings = options.Value;
-        string projectRoot = Path.Combine(AppContext.BaseDirectory, "..", "..", "..");
 
-        DirectoryPath = Path.GetFullPath(Path.Combine(projectRoot, settings.DirectoryPath));
+        DirectoryPath = Path.GetFullPath(Path.Combine(env.ContentRootPath, settings.DirectoryPath));
         StorageFilePath = Path.Combine(DirectoryPath, settings.CurrentFileNameStorage);
         MaxSizeBytes = settings.MaxFileSizeInBytes;
 

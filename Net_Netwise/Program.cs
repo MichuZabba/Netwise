@@ -16,7 +16,7 @@ builder.Services.AddScoped<ICatFactRepository, CatFactRepository>();
 builder.Services.AddSingleton<IFactQueue, FactQueue>();
 builder.Services.AddHostedService<FactWriterBackgroundService>();
 builder.Services.Configure<FileStorageSettings>(builder.Configuration.GetSection(FileStorageSettings.SectionName));
-builder.Services.AddTransient<IFileStoragePathProvider, FileStoragePathProvider>();
+builder.Services.AddScoped<IFileStoragePathProvider, FileStoragePathProvider>();
 
 // Learn more about configuring OpenAPI at https://aka.ms/aspnet/openapi
 builder.Services.AddOpenApi();
